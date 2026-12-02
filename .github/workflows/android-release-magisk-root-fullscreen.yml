@@ -65,15 +65,16 @@ jobs:
             exit 1
           fi
 
+          # Accept licenses before installing SDK packages.
+          # sdkmanager can close stdin before yes exits; ignore only that SIGPIPE.
+          set +o pipefail
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
+          set -o pipefail
+
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
-
-          # sdkmanager can close stdin before yes exits; do not let SIGPIPE fail this step.
-          set +o pipefail
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
-          set -o pipefail
 
       - name: Prepare release signing
         shell: bash
